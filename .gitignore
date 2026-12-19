@@ -1,0 +1,16 @@
+/.venv
+rm
+/.vscode
+/pytest
+/pycache
+
+*.bin
+*.safetensors
+*.bin
+
+/models
+
+/LFM-2.6B-hf
+/llama.cpp
+
+
