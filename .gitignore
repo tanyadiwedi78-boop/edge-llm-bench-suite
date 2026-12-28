@@ -1,16 +1,24 @@
-/.venv
-rm
-/.vscode
-/pytest
-/pycache
+# the working folders a run creates: base safetensors, GGUFs, tool sandbox
+/work/
 
+# model weights that end up next to the code
 *.bin
 *.safetensors
-*.bin
+*.part
+*.gguf
 
-/models
+# python
+/.venv
+__pycache__/
+*.pyc
 
-/LFM-2.6B-hf
-/llama.cpp
+# editor
+/.vscode
 
+# a run's own log, regenerated on every server start
+models/*/results/server.log
 
+# secrets: never commit an environment file
+.env
+.env.*
+!.env.example
