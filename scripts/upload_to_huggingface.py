@@ -15,8 +15,12 @@ def read_token() -> str:
     token = os.environ.get(HF_TOKEN_ENV, "").strip()
     if not token:
         raise SystemExit(
-            f"no token found: set it first with export {HF_TOKEN_ENV}=<your write token> "
-            "and run this step again"
+            f"no token found: set {HF_TOKEN_ENV} first, then run this step again.\n"
+            "in a notebook, in its own cell before this one:\n"
+            "    import os\n"
+            f'    os.environ["{HF_TOKEN_ENV}"] = "<your write token>"\n'
+            "in a shell, before python:\n"
+            f"    export {HF_TOKEN_ENV}=<your write token>"
         )
     return token
 

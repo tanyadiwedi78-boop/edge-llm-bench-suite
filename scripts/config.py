@@ -40,7 +40,7 @@ CONVERSION_PACKAGES = [
     "sentencepiece",
     "transformers",
     "gguf",
-    "protobuf",
+    "google.protobuf",
     "huggingface_hub",
 ]
 CONVERSION_TRANSFORMERS_VERSION = "4.57.6"

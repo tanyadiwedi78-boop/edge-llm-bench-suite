@@ -87,7 +87,7 @@ The check is code, not a look at the reply. All four must hold:
 - the text written carries the right total, 8750
 - `answer.txt` on disk holds that total
 
-Each run also records the chat format handler that `llama-server` reported in its log (`Chat format: Generic` and so on). That matters: llama.cpp has a native parser for some tool formats and falls back to a generic handler for templates it does not know. LFM2.5's template is not on llama.cpp's native tool-call list, so expect `Generic` here. The table says which one ran, so a thin handler is visible instead of looking like a model failure.
+Each run also reads `GET /props` from the server it started, and records whether the loaded template carries a tool template. That matters: llama.cpp runs tool calls through the template's own tool block when it has one, and falls back to a generic handler when it does not. The table says which of the two the file had, so a thin handler is visible instead of looking like a model failure. When that request fails the column says `unknown`, because a guess there would be worse than a gap.
 
 ### 4. Offload, per quant
 
@@ -172,7 +172,7 @@ Then rerun steps 2 to 9. Every script loops over `MODELS`, and each model's file
 
 - One model, three quants, one GPU class. It is not a leaderboard.
 - Five quality prompts means a pass rate moves in steps of 20 percent.
-- One tool task, so the tool column is pass or fail on a single chain, not a tool-calling score, and the handler it ran through is printed beside it.
+- One tool task, so the tool column is pass or fail on a single chain, not a tool-calling score, and whether the loaded template carries a tool template is printed beside it.
 - Greedy decoding only (temperature 0, seed 42). The same run repeats, but nothing is measured about how often a model gets it right when sampled.
 - A pass rule checks the constraint that was asked for, not whether the answer is good.
 - The conversion and quantise steps produce the files this suite measures, but they do not measure conversion time, quantise time or quality loss against the original F16 beyond the five prompts.

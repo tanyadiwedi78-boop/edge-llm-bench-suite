@@ -1,6 +1,7 @@
 """Start one llama-server, talk to it, and stop it again."""
 
 import json
+import socket
 import subprocess
 import time
 from pathlib import Path
@@ -22,8 +23,21 @@ from config import (
 SERVER_URL = f"http://{SERVER_HOST}:{SERVER_PORT}"
 
 
+def check_port_free() -> None:
+    """Stop before starting when another process already holds the server port."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.settimeout(2)
+        if probe.connect_ex((SERVER_HOST, SERVER_PORT)) == 0:
+            raise RuntimeError(
+                f"port {SERVER_PORT} on {SERVER_HOST} is already in use, so the server started "
+                "here would not be the one measured: stop the process holding that port and "
+                "run this step again"
+            )
+
+
 def start_server(model: dict[str, Any], gguf_path: Path, ngl: int) -> subprocess.Popen:
     """Start llama-server on the fixed port and wait until it answers."""
+    check_port_free()
     folder = results_dir(model)
     folder.mkdir(parents=True, exist_ok=True)
     log_path = server_log_path(model)
@@ -41,7 +55,7 @@ def start_server(model: dict[str, Any], gguf_path: Path, ngl: int) -> subprocess
         "--port",
         str(SERVER_PORT),
     ]
-    print("$", " ".join(command))
+    print("$", " ".join(command), flush=True)
     with open(log_path, "w") as log_file:
         process = subprocess.Popen(command, stdout=log_file, stderr=subprocess.STDOUT)
     wait_until_ready(process, log_path)
@@ -200,13 +214,14 @@ def read_tool_calls(message: dict[str, Any]) -> list[dict[str, Any]]:
     return parsed_calls
 
 
-def chat_format_from_log(model: dict[str, Any]) -> str:
-    """Return the chat format handler llama-server printed, for example Qwen 2.5 or Generic."""
-    path = server_log_path(model)
-    if not path.exists():
+def tool_template_from_props() -> str:
+    """Return whether the loaded template carries a tool template, read from GET /props."""
+    try:
+        response = requests.get(f"{SERVER_URL}/props", timeout=10)
+        response.raise_for_status()
+        props = response.json()
+    except (requests.RequestException, ValueError):
         return "unknown"
-    with open(path, "r", errors="replace") as handle:
-        for line in handle:
-            if "Chat format:" in line:
-                return line.split("Chat format:", 1)[1].strip()
-    return "not printed"
+    if props.get("chat_template_tool_use"):
+        return "jinja, tool template"
+    return "jinja, no tool template"

@@ -26,7 +26,7 @@ def quantise_one(model: dict[str, Any], quant: str) -> Path:
         str(target),
         quant,
     ]
-    print("$", " ".join(command))
+    print("$", " ".join(command), flush=True)
     subprocess.run(command, check=True)
     return target
 

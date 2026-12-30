@@ -80,7 +80,7 @@ def run_llama_bench(path: Path, ngl: int) -> dict[str, float]:
         "-o",
         "json",
     ]
-    print("$", " ".join(command))
+    print("$", " ".join(command), flush=True)
     result = subprocess.run(command, capture_output=True, text=True, check=True)
     rows = read_bench_rows(json.loads(result.stdout))
     speeds = {"pp_tps": 0.0, "tg_tps": 0.0}
@@ -201,14 +201,8 @@ def print_run(run: dict[str, Any]) -> None:
     print(f"  ttft mean {run['ttft']['mean_ms']} ms")
 
 
-def run_model(model: dict[str, Any]) -> None:
-    """Measure every quant of one model and save that model's results/speed.json."""
-    results_dir(model).mkdir(parents=True, exist_ok=True)
-    runs = []
-    for quant in model["quants"]:
-        run = run_one_quant(model, quant)
-        print_run(run)
-        runs.append(run)
+def save_results(model: dict[str, Any], runs: list[dict[str, Any]]) -> None:
+    """Write the results file after every quant, so a dropped session keeps what it measured."""
     payload = {
         "model": model["name"],
         "bench": {
@@ -220,6 +214,17 @@ def run_model(model: dict[str, Any]) -> None:
     }
     with open(speed_results_path(model), "w") as handle:
         json.dump(payload, handle, indent=2)
+
+
+def run_model(model: dict[str, Any]) -> None:
+    """Measure every quant of one model and save that model's results/speed.json."""
+    results_dir(model).mkdir(parents=True, exist_ok=True)
+    runs = []
+    for quant in model["quants"]:
+        run = run_one_quant(model, quant)
+        print_run(run)
+        runs.append(run)
+        save_results(model, runs)
     print(f"\n{model['name']}: step 5 done, {speed_results_path(model)}")
 
 

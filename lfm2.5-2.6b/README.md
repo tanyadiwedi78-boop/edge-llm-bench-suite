@@ -46,7 +46,7 @@ The tables below ship empty on purpose. Every number in them comes from your own
 
 ### Tool chaining
 
-| Model | Quant | Chat format | Calls made | Tool chain |
+| Model | Quant | Tool template | Calls made | Tool chain |
 | --- | --- | --- | --- | --- |
 | LFM2.5-2.6B | Q8_0 |  |  |  |
 | LFM2.5-2.6B | Q5_K_M |  |  |  |

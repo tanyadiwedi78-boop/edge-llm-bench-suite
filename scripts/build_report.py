@@ -97,7 +97,14 @@ def quality_table(speed: dict[str, Any], quality: dict[str, Any]) -> list[str]:
     for run in speed["runs"]:
         scored = find_quality_run(quality, run["model"], run["quant"])
         if scored is None:
-            lines.append(f"| {run['model']} | {run['quant']} | not scored |")
+            cells = []
+            for prompt in PROMPTS:
+                cells.append("-")
+            lines.append(
+                f"| {run['model']} | {run['quant']} | "
+                + " | ".join(cells)
+                + " | not scored |"
+            )
             continue
         cells = []
         for prompt in PROMPTS:
@@ -120,9 +127,9 @@ def find_tool_run(
 
 
 def tool_table(speed: dict[str, Any], toolchain: dict[str, Any]) -> list[str]:
-    """Build the tool-chaining table: verdict, call order and the chat format handler."""
+    """Build the tool-chaining table: verdict, call order and whether a tool template was there."""
     lines = [
-        "| Model | Quant | Chat format | Calls made | Tool chain |",
+        "| Model | Quant | Tool template | Calls made | Tool chain |",
         "| --- | --- | --- | --- | --- |",
     ]
     for run in speed["runs"]:
@@ -136,7 +143,7 @@ def tool_table(speed: dict[str, Any], toolchain: dict[str, Any]) -> list[str]:
         order = " then ".join(names) if names else "no tool call"
         verdict = "PASS" if tool_run["passed"] else "FAIL"
         lines.append(
-            f"| {run['model']} | {run['quant']} | {tool_run['chat_format']} | "
+            f"| {run['model']} | {run['quant']} | {tool_run['tool_template']} | "
             f"{order} | {verdict}: {tool_run['detail']} |"
         )
     return lines

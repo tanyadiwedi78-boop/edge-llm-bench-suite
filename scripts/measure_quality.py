@@ -72,15 +72,20 @@ def run_prompt_set(model: dict[str, Any], quant: str) -> dict[str, Any]:
     return result
 
 
+def save_results(model: dict[str, Any], runs: list[dict[str, Any]]) -> None:
+    """Write the results file after every quant, so a dropped session keeps what it measured."""
+    payload = {"model": model["name"], "runs": runs}
+    with open(quality_results_path(model), "w") as handle:
+        json.dump(payload, handle, indent=2)
+
+
 def run_model(model: dict[str, Any]) -> None:
     """Score every quant of one model and save that model's results/quality.json."""
     results_dir(model).mkdir(parents=True, exist_ok=True)
     runs = []
     for quant in model["quants"]:
         runs.append(run_prompt_set(model, quant))
-    payload = {"model": model["name"], "runs": runs}
-    with open(quality_results_path(model), "w") as handle:
-        json.dump(payload, handle, indent=2)
+        save_results(model, runs)
     print("")
     for run in runs:
         print(f"{run['model']} {run['quant']}: {run['passed']}/{run['total']} passed")

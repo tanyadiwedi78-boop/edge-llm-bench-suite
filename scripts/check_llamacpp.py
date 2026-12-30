@@ -24,7 +24,7 @@ def check_gpu() -> None:
             text=True,
             check=True,
         )
-    except (FileNotFoundError, subprocess.CalledProcessError):
+    except (OSError, subprocess.CalledProcessError):
         print("no nvidia-smi found: the offload sweep will run on the CPU")
         return
     gpu_line = result.stdout.strip().splitlines()[0]
@@ -67,12 +67,21 @@ def check_conversion_packages() -> None:
     """Stop the step when the converter's packages are missing, and name the install."""
     missing = []
     for name in CONVERSION_PACKAGES:
-        if importlib.util.find_spec(name) is None:
+        try:
+            found = importlib.util.find_spec(name)
+        except ModuleNotFoundError:
+            # a dotted name whose parent package is absent is simply missing
+            found = None
+        if found is None:
             missing.append(name)
     if missing:
+        pip_names = []
+        for name in missing:
+            # pip knows protobuf, not google.protobuf
+            pip_names.append(name.split(".")[-1])
         raise SystemExit(
             f"missing python packages: {', '.join(missing)}\n"
-            f"install them with:\n  pip install {' '.join(missing)}\n"
+            f"install them with:\n  pip install {' '.join(pip_names)}\n"
             f"llama.cpp's own conversion requirements pin transformers=="
             f"{CONVERSION_TRANSFORMERS_VERSION}."
         )

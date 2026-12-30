@@ -16,11 +16,11 @@ from config import (
     toolchain_results_path,
 )
 from llama_server import (
-    chat_format_from_log,
     post_tool_chat,
     read_tool_calls,
     start_server,
     stop_server,
+    tool_template_from_props,
 )
 from prompts import RATES_CONTENT, TOOL_CHAIN_TASK, TOOLS
 from scoring import score_tool_chain
@@ -99,7 +99,7 @@ def run_tool_chain(model: dict[str, Any], quant: str) -> dict[str, Any]:
     print(f"tool chain on {model['name']} {quant}")
     prepare_sandbox(model)
     process = start_server(model, path, FULL_OFFLOAD)
-    chat_format = chat_format_from_log(model)
+    tool_template = tool_template_from_props()
     messages = [{"role": "user", "content": TOOL_CHAIN_TASK["text"]}]
     calls: list[dict[str, Any]] = []
     try:
@@ -137,7 +137,7 @@ def run_tool_chain(model: dict[str, Any], quant: str) -> dict[str, Any]:
     result = {
         "model": model["name"],
         "quant": quant,
-        "chat_format": chat_format,
+        "tool_template": tool_template,
         "passed": score.passed,
         "detail": score.detail,
         "calls": call_rows,
@@ -146,20 +146,25 @@ def run_tool_chain(model: dict[str, Any], quant: str) -> dict[str, Any]:
     return result
 
 
+def save_results(model: dict[str, Any], runs: list[dict[str, Any]]) -> None:
+    """Write the results file after every quant, so a dropped session keeps what it measured."""
+    payload = {"model": model["name"], "task": TOOL_CHAIN_TASK["text"], "runs": runs}
+    with open(toolchain_results_path(model), "w") as handle:
+        json.dump(payload, handle, indent=2)
+
+
 def run_model(model: dict[str, Any]) -> None:
     """Run the tool test for every quant of one model, then save results/toolchain.json."""
     results_dir(model).mkdir(parents=True, exist_ok=True)
     runs = []
     for quant in model["quants"]:
         runs.append(run_tool_chain(model, quant))
-    payload = {"model": model["name"], "task": TOOL_CHAIN_TASK["text"], "runs": runs}
-    with open(toolchain_results_path(model), "w") as handle:
-        json.dump(payload, handle, indent=2)
+        save_results(model, runs)
     print("")
     for run in runs:
         print(
             f"{run['model']} {run['quant']}: {run['detail']} "
-            f"(chat format {run['chat_format']})"
+            f"(tool template {run['tool_template']})"
         )
     print(f"{model['name']}: step 7 done, {toolchain_results_path(model)}")
 

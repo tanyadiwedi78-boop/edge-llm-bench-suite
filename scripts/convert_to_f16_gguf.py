@@ -50,7 +50,7 @@ def convert_to_f16(model: dict[str, Any]) -> Path:
         "--outtype",
         "f16",
     ]
-    print("$", " ".join(command))
+    print("$", " ".join(command), flush=True)
     subprocess.run(command, cwd=folder, check=True)
     return f16_path(model)
 
