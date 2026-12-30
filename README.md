@@ -24,19 +24,18 @@ edge-llm-bench-suite/
     measure_toolchain.py        step 7, the chained tool task, scored
     build_report.py             step 8, the four markdown tables
     upload_to_huggingface.py    step 9, the quant files to Hugging Face
-  models/
-    lfm2.5-2.6b/
-      README.md                 this model's results tables
-      results/
-        .gitkeep
-        README.md               what a run writes in this folder
+  lfm2.5-2.6b/                  one folder per model, at the repo root
+    README.md                   this model's results tables
+    results/
+      .gitkeep
+      README.md                 what a run writes in this folder
   work/                         base safetensors, GGUFs, tool sandbox (git-ignored)
 ```
 
 Two rules keep it that shape:
 
 - A model's folder holds only its README and its results. No script ever goes in there.
-- A second model is one new folder under `models/` plus one dict in `MODELS` in `scripts/config.py`. Nothing else changes.
+- A second model is one new folder at the repo root plus one dict in `MODELS` in `scripts/config.py`. Nothing else changes.
 
 llama.cpp is not built by this suite. It is installed once by hand, and `scripts/check_llamacpp.py` checks that it is there: the four binaries, the converter, and the Python packages the converter imports. When something is missing that step stops and names it, rather than rebuilding anything.
 
@@ -47,7 +46,7 @@ llama.cpp is not built by this suite. It is installed once by hand, and `scripts
 3. Converts it to `work/lfm2.5-2.6b/models/LFM2.5-2.6B-F16.gguf` with `convert_hf_to_gguf.py` (about 5.4 GB).
 4. Quantises that one F16 file into Q8_0, Q5_K_M and Q4_K_M.
 5. Measures speed, quality and tool chaining on those three files.
-6. Writes the tables into `models/lfm2.5-2.6b/results/benchmark_table.md`.
+6. Writes the tables into `lfm2.5-2.6b/results/benchmark_table.md`.
 7. Uploads the three quant files to your Hugging Face repo.
 
 Every step skips work that is already on disk, so a dropped session can be resumed by rerunning the step that failed.
@@ -96,7 +95,7 @@ NGL 0, half the layers and every layer on the GPU. Prompt and generation speed a
 
 ## Results
 
-The tables for each model sit in that model's own README, empty until a run fills them: [`models/lfm2.5-2.6b/README.md`](models/lfm2.5-2.6b/README.md). `scripts/build_report.py` prints them and writes the same markdown to the model's `results/benchmark_table.md`, so pasting them in is one copy.
+The tables for each model sit in that model's own README, empty until a run fills them: [`lfm2.5-2.6b/README.md`](lfm2.5-2.6b/README.md). `scripts/build_report.py` prints them and writes the same markdown to the model's `results/benchmark_table.md`, so pasting them in is one copy.
 
 The tables ship empty on purpose. Every number in them comes from your own run.
 
@@ -152,7 +151,7 @@ Then `!python scripts/upload_to_huggingface.py`. If the variable is missing or e
 
 Two edits, and nothing else:
 
-1. Make `models/<folder>/README.md` and `models/<folder>/results/` with a `.gitkeep` and a copy of `models/lfm2.5-2.6b/results/README.md`.
+1. Make `<folder>/README.md` and `<folder>/results/` at the repo root, with a `.gitkeep` and a copy of `lfm2.5-2.6b/results/README.md`.
 2. Add one dict to `MODELS` in `scripts/config.py`:
 
 ```python

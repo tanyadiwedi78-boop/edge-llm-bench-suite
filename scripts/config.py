@@ -8,7 +8,7 @@ from typing import Any
 # The checkout root: this file sits in scripts/, so the root is one level up.
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
-# One dict per model. A second model is one more dict here plus one folder under models/.
+# One dict per model. A second model is one more dict here plus one folder at the repo root.
 MODELS: list[dict[str, Any]] = [
     {
         "name": "LFM2.5-2.6B",
@@ -49,7 +49,9 @@ CONVERSION_TRANSFORMERS_VERSION = "4.57.6"
 FULL_OFFLOAD = 99
 
 WORK_DIR = REPO_ROOT / "work"
-MODELS_ROOT = REPO_ROOT / "models"
+
+# One folder per model sits at the repository root, next to scripts/.
+MODEL_FOLDERS_ROOT = REPO_ROOT
 
 SERVER_HOST = "127.0.0.1"
 SERVER_PORT = 8080
@@ -140,8 +142,8 @@ def tool_sandbox_dir(model: dict[str, Any]) -> Path:
 
 
 def results_dir(model: dict[str, Any]) -> Path:
-    """Return the model's results folder, inside its own folder under models/."""
-    return MODELS_ROOT / model["folder"] / "results"
+    """Return the model's results folder, in the model's own folder at the repo root."""
+    return MODEL_FOLDERS_ROOT / model["folder"] / "results"
 
 
 def raw_output_dir(model: dict[str, Any]) -> Path:

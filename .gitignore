@@ -16,7 +16,7 @@ __pycache__/
 /.vscode
 
 # a run's own log, regenerated on every server start
-models/*/results/server.log
+/*/results/server.log
 
 # secrets: never commit an environment file
 .env
